@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
+  const userId = user.id // guardado fora dos closures (o TypeScript perde o "não é null" dentro de funções)
   const { data: autorizado } = await supabase.rpc('tem_permissao', { modulo: 'comunicacao', acao: 'criar' })
   if (!autorizado) return NextResponse.json({ error: 'Sem permissão para disparar mensagens.' }, { status: 403 })
 
@@ -56,13 +57,13 @@ export async function POST(req: NextRequest) {
       else if (canal === 'email' && a.email) { const ok = await enviarEmail(a.email, assunto || nomeCamp, msg); r = { ok, erro: ok ? undefined : 'Falha no e-mail (Resend não configurado ou recusou).' } }
       if (!r) continue
       r.ok ? resultado[canal].enviados++ : resultado[canal].falhas++
-      historico.push({ canal, nome: a.nome, telefone: a.telefone, email: a.email, mensagem: msg, campanha: nomeCamp, status: r.ok ? 'enviado' : 'falha', erro: r.erro ?? null, criado_por: user.id })
+      historico.push({ canal, nome: a.nome, telefone: a.telefone, email: a.email, mensagem: msg, campanha: nomeCamp, status: r.ok ? 'enviado' : 'falha', erro: r.erro ?? null, criado_por: userId })
     }
   }
   for (let i = 0; i < alvos.length; i += 5) await Promise.all(alvos.slice(i, i + 5).map(enviarPara)) // 5 por vez
 
   if (historico.length) await admin.from('mensagens_enviadas').insert(historico)
-  if (modo === 'campanha') await admin.from('campanhas_comunicacao').insert({ nome: nomeCamp, canais, status: 'Enviado', metricas: resultado, criado_por: user.id })
+  if (modo === 'campanha') await admin.from('campanhas_comunicacao').insert({ nome: nomeCamp, canais, status: 'Enviado', metricas: resultado, criado_por: userId })
 
   return NextResponse.json({ ok: true, totalDestinatarios: total, processados: alvos.length, truncado: total > alvos.length, resultado })
 }

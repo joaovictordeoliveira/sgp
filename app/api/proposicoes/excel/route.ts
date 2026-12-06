@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
   }
   ws.eachRow((row) => { row.alignment = { vertical: 'top', wrapText: true } })
   const buf = await wb.xlsx.writeBuffer()
-  return new NextResponse(buf as ArrayBuffer, {
+  return new NextResponse(new Uint8Array(buf as any), {
     headers: {
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'Content-Disposition': 'attachment; filename="proposicoes-prejudiciais.xlsx"',
