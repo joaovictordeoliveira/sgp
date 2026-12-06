@@ -1,4 +1,5 @@
 import { getContexto } from '@/lib/permissoes'
+import SemAcesso from '@/components/SemAcesso'
 import Sidebar from '@/components/Sidebar'
 import AplicarTema from '@/components/AplicarTema'
 import { PermissoesProvider } from '@/components/PermissoesProvider'
@@ -6,16 +7,7 @@ import { PermissoesProvider } from '@/components/PermissoesProvider'
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, perfil, isAdmin, permissoes, ativo } = await getContexto()
 
-  if (!perfil || !ativo) {
-    return (
-      <main className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-sm text-center">
-          <h1 className="text-xl font-bold mb-2">Conta sem acesso</h1>
-          <p className="text-sm text-slate-500">Esta conta está desativada ou ainda não foi configurada. Fale com o administrador do sistema.</p>
-        </div>
-      </main>
-    )
-  }
+  if (!perfil || !ativo) return <SemAcesso email={user.email ?? ''} motivo={perfil ? 'desativada' : 'sem-perfil'} />
 
   const { data: mandato } = await supabase.from('mandato').select('nome_gabinete, logo_url').eq('id', 1).maybeSingle()
 
