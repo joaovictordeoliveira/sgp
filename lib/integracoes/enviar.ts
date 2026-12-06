@@ -1,12 +1,17 @@
 // Funções de envio real — usadas tanto pelo disparo manual de campanhas
 // quanto pelo cron job de aniversário. Chaves só existem no servidor.
 
-export async function enviarWhatsApp(telefone: string, mensagem: string): Promise<boolean> {
+export type ResultadoEnvio = { ok: boolean; erro?: string }
+
+// Versão que devolve o MOTIVO da falha (a Meta só aceita texto livre dentro da janela de 24 h
+// e exige modelos aprovados para iniciar conversa; o erro aparece no histórico de envios).
+export async function enviarWhatsAppDetalhado(telefone: string, mensagem: string): Promise<ResultadoEnvio> {
   const token = process.env.WHATSAPP_TOKEN
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID
-  if (!token || !phoneId) return false
+  if (!token || !phoneId) return { ok: false, erro: 'WhatsApp não configurado (WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID).' }
 
   const numero = telefone.replace(/\D/g, '')
+  if (numero.length < 10) return { ok: false, erro: 'Telefone inválido.' }
   try {
     const res = await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
       method: 'POST',
@@ -18,10 +23,16 @@ export async function enviarWhatsApp(telefone: string, mensagem: string): Promis
         text: { body: mensagem },
       }),
     })
-    return res.ok
-  } catch {
-    return false
+    if (res.ok) return { ok: true }
+    const j: any = await res.json().catch(() => ({}))
+    return { ok: false, erro: `Meta ${res.status}: ${j?.error?.message ?? 'falha ao enviar'}`.slice(0, 300) }
+  } catch (e: any) {
+    return { ok: false, erro: `Rede: ${e?.message ?? 'falha de conexão'}` }
   }
+}
+
+export async function enviarWhatsApp(telefone: string, mensagem: string): Promise<boolean> {
+  return (await enviarWhatsAppDetalhado(telefone, mensagem)).ok
 }
 
 export async function enviarSMS(telefone: string, mensagem: string): Promise<boolean> {

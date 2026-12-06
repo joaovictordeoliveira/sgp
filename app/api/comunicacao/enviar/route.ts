@@ -1,58 +1,68 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { enviarWhatsApp, enviarSMS, enviarEmail } from '@/lib/integracoes/enviar'
+import { enviarWhatsAppDetalhado, enviarSMS, enviarEmail } from '@/lib/integracoes/enviar'
+
+export const maxDuration = 60
 
 // POST /api/comunicacao/enviar
-// body: { canais: ('whatsapp'|'sms'|'email')[], bairro?: string, mensagem: string, assunto?: string, campanhaNome: string }
-// Roda no SERVIDOR — as chaves nunca chegam ao navegador.
+//  modo "campanha":   { canais, filtros:{bairro?,municipio?,tag?}, mensagem, campanhaNome, assunto? }
+//  modo "individual": { canais, destino:{nome?,telefone?,email?}, mensagem, campanhaNome? }
+// "{{nome}}" na mensagem vira o primeiro nome. Roda no servidor; só quem pode CRIAR em Comunicação.
+// Limite de 300 contatos por clique (função de 60 s da Vercel gratuita). Tudo vai para mensagens_enviadas.
+const LIMITE = 300
+type Alvo = { nome: string | null; telefone: string | null; email: string | null }
 
 export async function POST(req: NextRequest) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
+  const { data: autorizado } = await supabase.rpc('tem_permissao', { modulo: 'comunicacao', acao: 'criar' })
+  if (!autorizado) return NextResponse.json({ error: 'Sem permissão para disparar mensagens.' }, { status: 403 })
 
-  const body = await req.json()
-  const { canais, bairro, mensagem, assunto, campanhaNome } = body as {
-    canais: string[]; bairro?: string; mensagem: string; assunto?: string; campanhaNome: string
-  }
-
-  if (!canais?.length || !mensagem || !campanhaNome) {
-    return NextResponse.json({ error: 'Campos obrigatórios faltando.' }, { status: 400 })
-  }
+  const { modo = 'campanha', canais, filtros = {}, mensagem, assunto, campanhaNome, destino } = await req.json()
+  if (!Array.isArray(canais) || !canais.length || !String(mensagem ?? '').trim()) return NextResponse.json({ error: 'Informe canal e mensagem.' }, { status: 400 })
+  if (modo === 'campanha' && !String(campanhaNome ?? '').trim()) return NextResponse.json({ error: 'Dê um nome à campanha.' }, { status: 400 })
 
   const admin = createAdminClient()
-  let query = admin.from('eleitores').select('nome, telefone, email')
-  if (bairro) query = query.eq('bairro', bairro)
-  const { data: destinatarios, error: erroConsulta } = await query
-  if (erroConsulta) {
-    return NextResponse.json({ error: 'Erro ao buscar destinatários.' }, { status: 500 })
+  let alvos: Alvo[] = []
+  let total = 0
+  if (modo === 'individual') {
+    if (!destino?.telefone && !destino?.email) return NextResponse.json({ error: 'Informe telefone ou e-mail do destinatário.' }, { status: 400 })
+    alvos = [{ nome: destino.nome ?? null, telefone: destino.telefone ?? null, email: destino.email ?? null }]
+    total = 1
+  } else {
+    let q = admin.from('eleitores').select('nome, telefone, email', { count: 'exact' })
+    if (filtros.bairro) q = q.eq('bairro', filtros.bairro)
+    if (filtros.municipio) q = q.eq('municipio', filtros.municipio)
+    if (filtros.tag) q = q.contains('tags', [filtros.tag])
+    const { data, count, error } = await q.order('nome').range(0, LIMITE - 1)
+    if (error) return NextResponse.json({ error: 'Erro ao buscar destinatários.' }, { status: 500 })
+    alvos = data ?? []
+    total = count ?? alvos.length
   }
 
-  const resultado = { whatsapp: { enviados: 0, falhas: 0 }, sms: { enviados: 0, falhas: 0 }, email: { enviados: 0, falhas: 0 } }
+  const nomeCamp = campanhaNome || 'Mensagem individual'
+  const resultado: Record<string, { enviados: number; falhas: number }> = { whatsapp: { enviados: 0, falhas: 0 }, sms: { enviados: 0, falhas: 0 }, email: { enviados: 0, falhas: 0 } }
+  const historico: any[] = []
+  const texto = (a: Alvo) => String(mensagem).replace(/\{\{\s*nome\s*\}\}/gi, (a.nome ?? '').split(' ')[0] || '')
 
-  for (const pessoa of destinatarios ?? []) {
-    if (canais.includes('whatsapp') && pessoa.telefone) {
-      const ok = await enviarWhatsApp(pessoa.telefone, mensagem)
-      ok ? resultado.whatsapp.enviados++ : resultado.whatsapp.falhas++
-    }
-    if (canais.includes('sms') && pessoa.telefone) {
-      const ok = await enviarSMS(pessoa.telefone, mensagem)
-      ok ? resultado.sms.enviados++ : resultado.sms.falhas++
-    }
-    if (canais.includes('email') && pessoa.email) {
-      const ok = await enviarEmail(pessoa.email, assunto ?? campanhaNome, mensagem)
-      ok ? resultado.email.enviados++ : resultado.email.falhas++
+  async function enviarPara(a: Alvo) {
+    const msg = texto(a)
+    for (const canal of canais as string[]) {
+      let r: { ok: boolean; erro?: string } | null = null
+      if (canal === 'whatsapp' && a.telefone) r = await enviarWhatsAppDetalhado(a.telefone, msg)
+      else if (canal === 'sms' && a.telefone) { const ok = await enviarSMS(a.telefone, msg); r = { ok, erro: ok ? undefined : 'Falha no SMS (Twilio não configurado ou recusou).' } }
+      else if (canal === 'email' && a.email) { const ok = await enviarEmail(a.email, assunto || nomeCamp, msg); r = { ok, erro: ok ? undefined : 'Falha no e-mail (Resend não configurado ou recusou).' } }
+      if (!r) continue
+      r.ok ? resultado[canal].enviados++ : resultado[canal].falhas++
+      historico.push({ canal, nome: a.nome, telefone: a.telefone, email: a.email, mensagem: msg, campanha: nomeCamp, status: r.ok ? 'enviado' : 'falha', erro: r.erro ?? null, criado_por: user.id })
     }
   }
+  for (let i = 0; i < alvos.length; i += 5) await Promise.all(alvos.slice(i, i + 5).map(enviarPara)) // 5 por vez
 
-  await admin.from('campanhas_comunicacao').insert({
-    nome: campanhaNome,
-    canais,
-    status: 'Enviado',
-    metricas: resultado,
-    criado_por: user.id,
-  })
+  if (historico.length) await admin.from('mensagens_enviadas').insert(historico)
+  if (modo === 'campanha') await admin.from('campanhas_comunicacao').insert({ nome: nomeCamp, canais, status: 'Enviado', metricas: resultado, criado_por: user.id })
 
-  return NextResponse.json({ ok: true, totalDestinatarios: destinatarios?.length ?? 0, resultado })
+  return NextResponse.json({ ok: true, totalDestinatarios: total, processados: alvos.length, truncado: total > alvos.length, resultado })
 }

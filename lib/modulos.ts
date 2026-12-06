@@ -22,6 +22,8 @@ export const NAV: { grupo: string; itens: ItemNav[] }[] = [
   ]},
   { grupo: 'Comunicação', itens: [
     { href: '/dashboard/comunicacao', label: 'Disparos WhatsApp e segmentação', icon: '✉', modulo: 'comunicacao' },
+    { href: '/dashboard/comunicacao/pretextos', label: 'Pré-textos de mensagem', icon: '❝', modulo: 'comunicacao' },
+    { href: '/dashboard/comunicacao/historico', label: 'Histórico de envios', icon: '☷', modulo: 'comunicacao' },
     { href: '/dashboard/fidelizacao', label: 'Lembretes de aniversário', icon: '✦', modulo: 'fidelizacao' },
     { href: '/dashboard/imprensa', label: 'Imprensa & Redes Sociais', icon: '◉', modulo: 'imprensa' },
   ]},

@@ -112,6 +112,14 @@ export const CONFIGS: Record<string, CrudConfig> = {
       { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'textarea', largo: true },
     ],
   },
+  pretextos: {
+    tabela: 'modelos_mensagens', modulo: 'comunicacao', titulo: 'Pré-textos de mensagem', trilha: 'Painel / Comunicação',
+    singular: 'pré-texto', ordem: { campo: 'titulo', asc: true }, busca: ['titulo', 'texto'],
+    campos: [
+      { nome: 'titulo', rotulo: 'Título', obrigatorio: true, coluna: true },
+      { nome: 'texto', rotulo: 'Texto (use {{nome}} para o primeiro nome do contato)', tipo: 'textarea', obrigatorio: true, largo: true, coluna: true },
+    ],
+  },
   emendas: {
     tabela: 'emendas', modulo: 'emendas', titulo: 'Emendas Parlamentares', trilha: 'Painel / Jurídico',
     singular: 'emenda', ordem: { campo: 'criado_em', asc: false }, busca: ['municipio', 'beneficiario', 'objeto', 'numero'],
