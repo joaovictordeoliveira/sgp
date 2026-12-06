@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import AgendaList from './agenda-list'
 
 export default async function AgendaPage() {
+  await exigir('agenda')
   const supabase = createClient()
   const { data } = await supabase.from('eventos_agenda').select('*').order('data').order('hora')
 

@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import LogisticaTool from './logistica-tool'
 
 export default async function LogisticaPage() {
+  await exigir('logistica')
   const supabase = createClient()
   const { data: materiais } = await supabase.from('materiais_logistica').select('*').order('nome')
   const { data: entregas } = await supabase.from('entregas_logistica').select('*').order('data', { ascending: false })

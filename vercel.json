@@ -1,8 +1,6 @@
 {
   "crons": [
-    {
-      "path": "/api/cron/aniversarios",
-      "schedule": "0 11 * * *"
-    }
+    { "path": "/api/cron/aniversarios", "schedule": "0 11 * * *" },
+    { "path": "/api/cron/alesp", "schedule": "0 9 * * *" }
   ]
 }

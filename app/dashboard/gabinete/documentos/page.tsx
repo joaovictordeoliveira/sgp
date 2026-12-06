@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import DocumentosTable from './documentos-table'
 
 export default async function DocumentosPage() {
+  await exigir('documentos')
   const supabase = createClient()
   const { data } = await supabase.from('documentos').select('*').order('data', { ascending: false })
 

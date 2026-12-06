@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import EleitoresTable from './eleitores-table'
 
 export default async function EleitoresPage() {
+  await exigir('eleitores')
   const supabase = createClient()
   const { data: eleitores } = await supabase
     .from('eleitores')

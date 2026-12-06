@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import FinanceiroTable from './financeiro-table'
 
 export default async function FinanceiroPage() {
+  await exigir('financeiro')
   const supabase = createClient()
   const { data } = await supabase.from('lancamentos_financeiros').select('*').order('data', { ascending: false })
 

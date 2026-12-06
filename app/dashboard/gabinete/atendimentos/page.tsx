@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import AtendimentosTable from './atendimentos-table'
 
 export default async function AtendimentosPage() {
+  await exigir('atendimentos')
   const supabase = createClient()
   const { data } = await supabase.from('atendimentos').select('*').order('data', { ascending: false })
 

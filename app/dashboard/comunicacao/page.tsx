@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import SegmentacaoTool from './segmentacao-tool'
 
 export default async function ComunicacaoPage() {
+  await exigir('comunicacao')
   const supabase = createClient()
   const { data: eleitores } = await supabase.from('eleitores').select('bairro, interesse, tags')
   const { data: segmentos } = await supabase.from('segmentos').select('*').order('criado_em', { ascending: false })

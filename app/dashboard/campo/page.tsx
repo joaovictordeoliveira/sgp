@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
+import { exigir } from '@/lib/permissoes'
 import RotasTable from './rotas-table'
 
 export default async function CampoPage() {
+  await exigir('campo')
   const supabase = createClient()
   const { data: rotas } = await supabase.from('rotas').select('*, perfis(nome)').order('data', { ascending: false })
   const { data: assessores } = await supabase.from('perfis').select('id, nome').eq('papel', 'assessor')
