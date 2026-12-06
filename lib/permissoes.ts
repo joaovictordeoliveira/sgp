@@ -9,16 +9,17 @@ export const getContexto = cache(async () => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: perfil } = await supabase
-    .from('perfis')
-    .select('*, perfis_acesso(nome, permissoes)')
-    .eq('id', user.id)
-    .single()
-
+  // Duas consultas simples (sem "embed"): o embed falha se o cache de esquema do Supabase estiver desatualizado.
+  const { data: perfil, error: erroPerfil } = await supabase.from('perfis').select('*').eq('id', user.id).maybeSingle()
+  let permissoes: Permissoes = {}
+  if (perfil?.perfil_acesso_id) {
+    const { data: pa } = await supabase.from('perfis_acesso').select('permissoes').eq('id', perfil.perfil_acesso_id).maybeSingle()
+    permissoes = (pa?.permissoes ?? {}) as Permissoes
+  }
   const isAdmin = perfil?.papel === 'administrador'
-  const permissoes = ((perfil?.perfis_acesso as any)?.permissoes ?? {}) as Permissoes
   const ativo = perfil?.ativo !== false
-  return { supabase, user, perfil, isAdmin, permissoes, ativo }
+  const erroDetalhe: string | null = erroPerfil?.message ?? null
+  return { supabase, user, perfil, isAdmin, permissoes, ativo, erroDetalhe }
 })
 
 export type Contexto = Awaited<ReturnType<typeof getContexto>>

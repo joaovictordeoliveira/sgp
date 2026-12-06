@@ -5,9 +5,9 @@ import AplicarTema from '@/components/AplicarTema'
 import { PermissoesProvider } from '@/components/PermissoesProvider'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, user, perfil, isAdmin, permissoes, ativo } = await getContexto()
+  const { supabase, user, perfil, isAdmin, permissoes, ativo, erroDetalhe } = await getContexto()
 
-  if (!perfil || !ativo) return <SemAcesso email={user.email ?? ''} motivo={perfil ? 'desativada' : 'sem-perfil'} />
+  if (!perfil || !ativo) return <SemAcesso email={user.email ?? ''} motivo={perfil ? 'desativada' : 'sem-perfil'} detalhe={erroDetalhe} />
 
   const { data: mandato } = await supabase.from('mandato').select('nome_gabinete, logo_url').eq('id', 1).maybeSingle()
 
