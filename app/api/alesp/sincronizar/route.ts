@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { diagnostico, sincronizarAgenda, sincronizarProposicoes } from '@/lib/alesp'
+import { diagnostico, sincronizarAgenda, sincronizarBase, sincronizarProposicoes } from '@/lib/alesp'
 
 export const maxDuration = 60
 
@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
     const resposta: any = {}
     if (modo === 'proposicoes' || modo === 'tudo') resposta.proposicoes = await sincronizarProposicoes(admin)
     if (modo === 'agenda' || modo === 'tudo') resposta.agenda = await sincronizarAgenda(admin)
+    if (modo === 'base' || modo === 'tudo') resposta.base = await sincronizarBase(admin)
     return NextResponse.json(resposta)
   } catch (e: any) {
     return NextResponse.json({ error: e.message ?? 'Falha ao consultar a ALESP.' }, { status: 502 })

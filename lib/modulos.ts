@@ -2,7 +2,7 @@ export type Acao = 'ver' | 'criar' | 'editar' | 'excluir'
 export const ACOES: Acao[] = ['ver', 'criar', 'editar', 'excluir']
 export type Permissoes = Record<string, Partial<Record<Acao, boolean>>>
 
-export type ItemNav = { href: string; label: string; icon: string; modulo?: string; admin?: boolean; sempre?: boolean }
+export type ItemNav = { href: string; label: string; icon: string; modulo?: string; admin?: boolean; sempre?: boolean; campanha?: boolean; gestor?: boolean }
 
 export const NAV: { grupo: string; itens: ItemNav[] }[] = [
   { grupo: 'Geral', itens: [
@@ -15,7 +15,13 @@ export const NAV: { grupo: string; itens: ItemNav[] }[] = [
     { href: '/dashboard/juridico/modelos', label: 'Modelos de Documentos', icon: '❏', modulo: 'modelos' },
     { href: '/dashboard/legislativo/comissoes', label: 'Comissões & Pareceres', icon: '⚖', modulo: 'comissoes' },
     { href: '/dashboard/gabinete/documentos', label: 'Documentos & Ofícios', icon: '▦', modulo: 'documentos' },
+    { href: '/dashboard/legislacao', label: 'Leis e PLs (ALESP)', icon: '§', modulo: 'proposicoes' },
     { href: '/dashboard/emendas', label: 'Emendas Parlamentares', icon: '❖', modulo: 'emendas' },
+  ]},
+  { grupo: 'Campanha', itens: [
+    { href: '/dashboard/campanha/estoque', label: 'Estoque', icon: '▣', modulo: 'campanha', campanha: true },
+    { href: '/dashboard/campanha/movimentos', label: 'Movimentações', icon: '⇄', modulo: 'campanha', campanha: true },
+    { href: '/dashboard/campanha/notas', label: 'Notas e prestação de contas', icon: '$', modulo: 'campanha', campanha: true },
   ]},
   { grupo: 'Atendimento ao Cidadão', itens: [
     { href: '/dashboard/gabinete/atendimentos', label: 'Atendimento ao cidadão', icon: '☎', modulo: 'atendimentos' },
@@ -45,6 +51,7 @@ export const NAV: { grupo: string; itens: ItemNav[] }[] = [
     { href: '/dashboard/configuracoes/mandato', label: 'Perfil do Mandato', icon: '✪', admin: true },
     { href: '/dashboard/configuracoes/permissoes', label: 'Permissões e Perfis', icon: '⚿', admin: true },
     { href: '/dashboard/configuracoes/logs', label: 'Logs / Auditoria', icon: '☰', admin: true },
+    { href: '/dashboard/configuracoes/campanha', label: 'Modo Campanha', icon: '⚑', gestor: true },
     { href: '/dashboard/configuracoes/integracoes', label: 'Integrações', icon: '⇄', admin: true },
   ]},
 ]
@@ -67,6 +74,7 @@ export const MODULOS_PERMISSAO: { chave: string; rotulo: string; grupo: string; 
   { chave: 'logistica', rotulo: 'Logística', grupo: 'Operações' },
   { chave: 'financeiro', rotulo: 'Financeiro', grupo: 'Operações' },
   { chave: 'fornecedores', rotulo: 'Fornecedores & Prestadores', grupo: 'Operações' },
+  { chave: 'campanha', rotulo: 'Modo Campanha', grupo: 'Operações' },
   { chave: 'etiquetas', rotulo: 'Etiquetas & Categorias', grupo: 'Configurações' },
 ]
 

@@ -143,3 +143,54 @@ export async function sincronizarAgenda(admin: any) {
   }
   return { gravados: linhas.length }
 }
+
+const REPO = `${BASE}/processo_legislativo`
+const idDoc = (r: Registro) => campo(r, 'IdDocumento', 'idDoc')
+
+/** Base pesquisável: proposituras + autores + situação atual, e leis. Nomes de campo ainda não validados com os XMLs. */
+export async function sincronizarBase(admin: any) {
+  const minimo = Number(process.env.ALESP_ANO_MINIMO) || new Date().getFullYear() - 3
+  const ano = (r: Registro) => Number(campo(r, 'AnoLegislativo', 'Ano') || (dataISO(campo(r, 'DtEntradaSistema', 'Data')) ?? '').slice(0, 4))
+  const props = await lerRegistros(`${REPO}/proposituras.zip`, { aceitar: (r) => ano(r) >= minimo })
+  const ids = new Set(props.map(idDoc))
+  const autores = new Map<string, string[]>()
+  for (const r of await lerRegistros(`${REPO}/documento_autor.zip`, { aceitar: (r) => ids.has(idDoc(r)) }))
+    autores.set(idDoc(r), [...(autores.get(idDoc(r)) ?? []), campo(r, 'NomeAutor', 'Autor')])
+  const atual = new Map((await lerRegistros(URLS.andamentoAtual, { aceitar: (r) => ids.has(idDoc(r)) })).map((r) => [idDoc(r), r]))
+  const NATUREZA: Record<string, string> = { '1': 'PL', '2': 'PLC', '3': 'PEC' }
+  const linhas: any[] = props.filter(idDoc).map((r) => {
+    const a = atual.get(idDoc(r))
+    return {
+      alesp_id: idDoc(r), tipo: campo(r, 'SgNatureza', 'Natureza') || NATUREZA[campo(r, 'IdNatureza')] || 'Outros',
+      numero: campo(r, 'NroLegislativo', 'Numero'), ano: ano(r), autor: (autores.get(idDoc(r)) ?? []).join(', '),
+      ementa: campo(r, 'Ementa'), palavras: campo(r, 'PalavraChave', 'Indexacao'),
+      status: a ? campo(a, 'Etapa', 'Andamento', 'Descricao') : null, status_data: a ? dataISO(campo(a, 'DataAndamento', 'Data')) : null,
+      url: `https://www.al.sp.gov.br/propositura/?id=${idDoc(r)}`, atualizado_em: new Date().toISOString(),
+    }
+  })
+  let avisoLeis: string | undefined
+  try {
+    const leis = await lerRegistros(process.env.ALESP_URL_NORMAS || `${BASE}/legislacao/legislacao_normas.zip`, { aceitar: (r) => ano(r) >= minimo })
+    for (const r of leis) {
+      const id = campo(r, 'IdNorma', 'Id')
+      if (id) linhas.push({ alesp_id: `lei-${id}`, tipo: 'Lei/Norma', numero: campo(r, 'NumNorma', 'Numero'), ano: ano(r), autor: '', ementa: campo(r, 'Ementa'), palavras: campo(r, 'PalavraChave', 'Indexacao'), url: campo(r, 'URL', 'Link') || null, atualizado_em: new Date().toISOString() })
+    }
+  } catch (e: any) { avisoLeis = e.message }
+  for (let i = 0; i < linhas.length; i += 500) {
+    const { error } = await admin.from('alesp_materias').upsert(linhas.slice(i, i + 500), { onConflict: 'alesp_id' })
+    if (error) throw new Error(error.message)
+  }
+  // Histórico completo apenas das proposições acompanhadas pelo gabinete.
+  const { data: acomp } = await admin.from('proposicoes').select('alesp_id').not('alesp_id', 'is', null)
+  const meus = new Set((acomp ?? []).map((p: any) => String(p.alesp_id)))
+  let movimentos = 0
+  if (meus.size) {
+    const movs = (await lerRegistros(URLS.andamento, { aceitar: (r) => meus.has(idDoc(r)) }))
+      .map((r) => ({ alesp_id: idDoc(r), data: dataISO(campo(r, 'DataAndamento', 'Data')), descricao: campo(r, 'Andamento', 'Descricao', 'Etapa') }))
+      .filter((m) => m.descricao && m.data)
+    const { error } = await admin.from('alesp_movimentacoes').upsert(movs, { onConflict: 'alesp_id,data,descricao', ignoreDuplicates: true })
+    if (error) throw new Error(error.message)
+    movimentos = movs.length
+  }
+  return { gravados: linhas.length, movimentos, avisoLeis }
+}

@@ -1,3 +1,4 @@
+import PowerBI from './powerbi'
 import { exigirAdmin } from '@/lib/permissoes'
 
 const GRUPOS: { titulo: string; obs: string; vars: string[] }[] = [
@@ -14,6 +15,7 @@ export default async function IntegracoesPage() {
   await exigirAdmin()
   return (
     <main className="p-8 max-w-4xl">
+      <PowerBI />
       <div className="mb-5">
         <div className="font-mono text-[10px] uppercase tracking-wide text-slate-500 mb-1">Painel / Configurações</div>
         <h1 className="text-2xl font-bold">Integrações</h1>

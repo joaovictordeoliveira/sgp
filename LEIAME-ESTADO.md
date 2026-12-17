@@ -1,3 +1,30 @@
+# SGP v3 — estado em 17/12/2026
+
+**Pedido:** evoluir o sgp-v2 (PWA, RBAC, módulos mantidos) com base ALESP, Emendas Impositivas com Power BI, Modo Campanha oculto e login obrigatório. A cada pedido, entregar somente o zip completo e este arquivo atualizado.
+
+**Build:** `npm run build` passou (Next atualizado para 14.2.35). Nada testado com Supabase real; SQL novo não executado.
+
+## Para subir
+Rodar `supabase/migration-6.sql` (ou o `banco-completo.sql`) no SQL Editor, salvar o Perfil do Mandato e publicar.
+
+## Alterado nesta versão
+- **/dashboard/legislacao:** busca por número, ano, tipo, autor, ementa e status; botão de sincronizar; movimentações dos últimos 7 dias. Cron diário atualizado.
+- **/dashboard/emendas:** embed Power BI (link em Integrações), tabela com previsto/empenhado/liquidado/pago, filtros, importação CSV (`numero;ano;municipio;beneficiario;objeto;valor;empenhado;liquidado;pago;status`); kanban mantido.
+- **Modo Campanha:** Configurações → Modo Campanha (Admin/Chefe de Gabinete, confirmação e log). Estoque, movimentações, notas fiscais e CSV. Ocultos e bloqueados quando desligado. Liberar o módulo `campanha` na matriz de permissões.
+- **Login:** já exigido pelo middleware (com 2FA) e as APIs já verificavam usuário ou CRON_SECRET; sem mudança.
+
+## Pendente
+- Validar nomes de campos dos XMLs da ALESP. URLs de proposituras, autores e andamento confirmadas no portal; a de leis (`legislacao_normas.zip`) é suposta.
+- A base não é completa por padrão: importa a partir de `ALESP_ANO_MINIMO` (ano atual − 3). Carga grande pode passar dos 60 s da Vercel.
+- Palavras-chave só se vierem no XML; histórico de tramitação só das proposições acompanhadas.
+- Importação de emendas aceita CSV, não .xlsx; não aceita `;` dentro de um campo.
+- Power BI "Publicar na Web" é público; não usar com dados restritos.
+- Notas: anexo por link (sem upload) e fornecedor digitado (sem vínculo com o cadastro). Conferir exigências do TSE antes de usar como prestação de contas.
+- Campanha sem comitês.
+- A referência ao TCC não foi aplicada.
+
+---
+# Histórico anterior
 # SGP — Estado do código (reconstruído em 05/12/2026)
 
 > Este zip foi **reconstruído a partir do `sgp-wip.zip`** (que era anterior à memória do projeto).

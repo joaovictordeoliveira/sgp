@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { sincronizarAgenda, sincronizarProposicoes } from '@/lib/alesp'
+import { sincronizarAgenda, sincronizarBase, sincronizarProposicoes } from '@/lib/alesp'
 
 export const maxDuration = 60
 
@@ -12,5 +12,6 @@ export async function GET(req: NextRequest) {
   const out: any = {}
   try { out.proposicoes = await sincronizarProposicoes(admin) } catch (e: any) { out.proposicoes = { erro: e.message } }
   try { out.agenda = await sincronizarAgenda(admin) } catch (e: any) { out.agenda = { erro: e.message } }
+  try { out.base = await sincronizarBase(admin) } catch (e: any) { out.base = { erro: e.message } }
   return NextResponse.json(out)
 }

@@ -44,6 +44,42 @@ export const CATEGORIAS_MODELO = ['Ofícios', 'Requerimentos', 'Indicações', '
 export const TIPOS_MATERIA = ['PL', 'PLC', 'PEC', 'PDL', 'Resolução', 'Indicação', 'Moção', 'Requerimento', 'Req. de Informação']
 
 export const CONFIGS: Record<string, CrudConfig> = {
+  campanha_estoque: {
+    tabela: 'campanha_estoque', modulo: 'campanha', titulo: 'Estoque de Campanha', trilha: 'Modo Campanha', singular: 'material',
+    ordem: { campo: 'criado_em', asc: false }, busca: ['nome', 'categoria'],
+    campos: [
+      { nome: 'nome', rotulo: 'Material', coluna: true, obrigatorio: true },
+      { nome: 'categoria', rotulo: 'Categoria', coluna: true, tipo: 'select', opcoes: ['Santinhos', 'Adesivos', 'Bandeiras', 'Kits', 'Outros'] },
+      { nome: 'minimo', rotulo: 'Saldo mínimo', coluna: true, tipo: 'number', padrao: 0, obrigatorio: true },
+    ],
+  },
+  campanha_movimentos: {
+    tabela: 'campanha_movimentos', modulo: 'campanha', titulo: 'Movimentações', trilha: 'Modo Campanha', singular: 'movimento',
+    ordem: { campo: 'criado_em', asc: false }, busca: ['item', 'regiao', 'responsavel'],
+    campos: [
+      { nome: 'item', rotulo: 'Material (nome igual ao do estoque)', coluna: true, obrigatorio: true },
+      { nome: 'tipo', rotulo: 'Tipo', coluna: true, tipo: 'select', opcoes: ['Entrada', 'Saída', 'Transferência', 'Entrega'], padrao: 'Entrada' },
+      { nome: 'quantidade', rotulo: 'Quantidade', coluna: true, tipo: 'number', obrigatorio: true },
+      { nome: 'regiao', rotulo: 'Região / equipe', coluna: true },
+      { nome: 'responsavel', rotulo: 'Responsável', coluna: true },
+      { nome: 'data', rotulo: 'Data', coluna: true, tipo: 'date', formato: 'data', obrigatorio: true },
+      { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', largo: true },
+    ],
+  },
+  campanha_notas: {
+    tabela: 'campanha_notas', modulo: 'campanha', titulo: 'Notas Fiscais e Prestação de Contas', trilha: 'Modo Campanha', singular: 'nota fiscal',
+    ordem: { campo: 'data', asc: false }, busca: ['numero', 'fornecedor', 'categoria'],
+    campos: [
+      { nome: 'numero', rotulo: 'Número da NF', coluna: true, obrigatorio: true },
+      { nome: 'fornecedor', rotulo: 'Fornecedor', coluna: true, obrigatorio: true },
+      { nome: 'documento', rotulo: 'CNPJ/CPF', coluna: true },
+      { nome: 'categoria', rotulo: 'Categoria de despesa', coluna: true },
+      { nome: 'valor', rotulo: 'Valor (R$)', coluna: true, tipo: 'number', formato: 'moeda', obrigatorio: true },
+      { nome: 'data', rotulo: 'Emissão', coluna: true, tipo: 'date', formato: 'data', obrigatorio: true },
+      { nome: 'anexo_url', rotulo: 'Link do anexo', tipo: 'url', largo: true },
+      { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', largo: true },
+    ],
+  },
   fornecedores: {
     tabela: 'fornecedores', modulo: 'fornecedores', titulo: 'Fornecedores & Prestadores', trilha: 'Painel / Operações',
     singular: 'fornecedor', ordem: { campo: 'razao_social', asc: true },
@@ -140,6 +176,9 @@ export const CONFIGS: Record<string, CrudConfig> = {
       { nome: 'objeto', rotulo: 'Objeto', tipo: 'textarea', obrigatorio: true, largo: true },
       { nome: 'valor', rotulo: 'Valor (R$)', tipo: 'number' },
       { nome: 'status', rotulo: 'Status', tipo: 'select', opcoes: ['Indicada', 'Em análise', 'Empenhada', 'Paga'], padrao: 'Indicada' },
+      { nome: 'empenhado', rotulo: 'Empenhado (R$)', tipo: 'number' },
+      { nome: 'liquidado', rotulo: 'Liquidado (R$)', tipo: 'number' },
+      { nome: 'pago', rotulo: 'Pago (R$)', tipo: 'number' },
       { nome: 'lideranca_nome', rotulo: 'Liderança local' },
       { nome: 'lideranca_telefone', rotulo: 'Telefone da liderança', tipo: 'tel' },
       { nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', largo: true },

@@ -6,9 +6,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { NAV, Permissoes, podeEm } from '@/lib/modulos'
 
-type Props = { nomeUsuario: string; avatarUrl: string | null; isAdmin: boolean; permissoes: Permissoes; gabinete: { nome: string | null; logo: string | null } }
+type Props = { nomeUsuario: string; avatarUrl: string | null; isAdmin: boolean; permissoes: Permissoes; gabinete: { nome: string | null; logo: string | null }; campanha: boolean; gestor: boolean }
 
-export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, gabinete }: Props) {
+export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, gabinete, campanha, gestor }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -22,7 +22,7 @@ export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, g
 
   const grupos = NAV.map((g) => ({
     ...g,
-    itens: g.itens.filter((i) => i.sempre || (i.admin ? isAdmin : i.modulo ? podeEm(isAdmin, permissoes, i.modulo, 'ver') : false)),
+    itens: g.itens.filter((i) => (i.campanha && !campanha) ? false : i.gestor ? gestor : i.sempre || (i.admin ? isAdmin : i.modulo ? podeEm(isAdmin, permissoes, i.modulo, 'ver') : false)),
   })).filter((g) => g.itens.length > 0)
 
   return (
