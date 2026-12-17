@@ -13,6 +13,7 @@ export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, g
   const router = useRouter()
   const supabase = createClient()
   const [menuAberto, setMenuAberto] = useState(false)
+  const [aberto, setAberto] = useState(false) // menu no celular
 
   async function sair() {
     await supabase.auth.signOut()
@@ -26,7 +27,9 @@ export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, g
   })).filter((g) => g.itens.length > 0)
 
   return (
-    <aside className="bg-navy-950 text-white p-4 flex flex-col sticky top-0 h-screen overflow-y-auto w-[260px] shrink-0">
+    <>
+    <button onClick={() => setAberto((v) => !v)} aria-label="Abrir ou fechar o menu" className="md:hidden fixed bottom-4 right-4 z-50 w-12 h-12 rounded-full bg-blue-500 text-white text-xl shadow-modal">{aberto ? '✕' : '☰'}</button>
+    <aside className={`${aberto ? 'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40' : 'max-md:hidden'} border-r border-navy-800 bg-navy-950 text-white p-4 flex flex-col sticky top-0 h-screen overflow-y-auto w-[260px] shrink-0`}>
       <div className="flex items-center gap-2.5 pb-5 border-b border-navy-800 mb-3 px-1.5">
         {gabinete.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -44,8 +47,8 @@ export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, g
             {g.itens.map((item) => {
               const ativo = pathname === item.href
               return (
-                <Link key={item.href} href={item.href}
-                  className={`flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium border-l-2 rounded-r-md ${ativo ? 'bg-navy-800 text-white border-amber' : 'text-slate-300 border-transparent hover:bg-navy-900 hover:text-white'}`}>
+                <Link key={item.href} href={item.href} onClick={() => setAberto(false)}
+                  className={`flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium border-l-2 rounded-r-md ${ativo ? 'bg-gradient-to-r from-blue-600/40 to-transparent text-white border-blue-400' : 'text-slate-300 border-transparent hover:bg-navy-900 hover:text-white'}`}>
                   <span className="w-4 text-center text-sm shrink-0">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
                 </Link>
@@ -79,5 +82,6 @@ export default function Sidebar({ nomeUsuario, avatarUrl, isAdmin, permissoes, g
         </button>
       </div>
     </aside>
+    </>
   )
 }

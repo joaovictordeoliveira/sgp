@@ -50,8 +50,8 @@ export default function LoginPage() {
   const campo = 'w-full border border-line/70 px-3.5 py-2.5 text-sm rounded-lg bg-paper outline-none transition-base focus:border-blue-400 focus:ring-2 focus:ring-blue-400/15 focus:bg-white'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-navy-950 px-4">
-      <div className="w-full max-w-sm bg-white border border-line/60 rounded-xl shadow-card p-8">
+    <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top,#14336E,#050A15_65%)] px-4">
+      <div className="w-full max-w-sm bg-white border border-line/60 rounded-2xl shadow-modal p-8">
         <div className="flex items-center gap-3 mb-8">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center font-display font-extrabold text-xs text-white shadow-card">SGP</div>
           <div className="font-display font-bold text-sm leading-tight">Sistema de Gerenciamento<br />Parlamentar</div>

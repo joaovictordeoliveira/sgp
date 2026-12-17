@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Record<stri
   return (
     <main className="p-4 md:p-8 max-w-7xl space-y-4">
       <div className="flex flex-wrap justify-between gap-2"><h1 className="text-2xl font-bold">Leis e Projetos de Lei (ALESP)</h1>{pode(ctx, 'proposicoes', 'editar') && <Sincronizar />}</div>
-      {!!novas?.length && <div className="rounded-xl border border-amber-400 p-3 text-sm"><b>Movimentações nos últimos 7 dias</b>{novas.map((m) => <div key={m.id}><a className="underline" href={`https://www.al.sp.gov.br/propositura/?id=${m.alesp_id}`} target="_blank" rel="noreferrer">{m.data}</a> — {m.descricao}</div>)}</div>}
+      {!!novas?.length && <div className="rounded-xl border border-blue-400 p-3 text-sm"><b>Movimentações nos últimos 7 dias</b>{novas.map((m) => <div key={m.id}><a className="underline" href={`https://www.al.sp.gov.br/propositura/?id=${m.alesp_id}`} target="_blank" rel="noreferrer">{m.data}</a> — {m.descricao}</div>)}</div>}
       <form className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {CAMPOS.map(([k, r]) => <input key={k} name={k} defaultValue={s[k]} placeholder={r} className="border rounded-lg px-3 py-2 text-sm" />)}
         <button className="rounded-lg bg-blue-700 text-white text-sm py-2">Buscar</button>

@@ -6,11 +6,13 @@ export const metadata: Metadata = {
   description: 'Suíte de gestão política — território, campo, comunicação e gabinete.',
 }
 
+export const viewport = { themeColor: '#050A15' }
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" className="dark" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sgp-tema');if(t==='escuro'||(t==='sistema'&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sgp-tema');if(t==='claro'||(t==='sistema'&&!window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.remove('dark')}}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

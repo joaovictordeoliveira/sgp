@@ -1,3 +1,21 @@
+# SGP v4 — estado em 17/12/2026
+
+**Pedido:** continuar as alterações, mudar o design para tema escuro com azul e criar uma conta de administrador.
+
+## Criar a conta admin
+1. Rodar o `supabase/banco-completo.sql` no Supabase.
+2. Preencher `.env.local` com `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+3. `npm install` e `npm run criar-admin` (Node 20.6 ou mais novo).
+
+O e-mail é `admin@admin.com` (mude com `ADMIN_EMAIL`). A senha é gerada e mostrada no terminal (ou defina `ADMIN_SENHA`). Se a conta já existir, a senha é redefinida.
+
+## Alterado nesta versão
+- Tema escuro azul como padrão (o claro continua em Preferências), login e menu lateral redesenhados.
+- Menu recolhível no celular.
+- `scripts/criar-admin.mjs` novo.
+- Build conferido; visual e script não testados em navegador nem com Supabase real.
+
+---
 # SGP v3 — estado em 17/12/2026
 
 **Pedido:** evoluir o sgp-v2 (PWA, RBAC, módulos mantidos) com base ALESP, Emendas Impositivas com Power BI, Modo Campanha oculto e login obrigatório. A cada pedido, entregar somente o zip completo e este arquivo atualizado.

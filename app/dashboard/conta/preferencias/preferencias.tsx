@@ -9,7 +9,7 @@ import { ui } from '@/lib/ui'
 export default function Preferencias({ inicial, id }: { inicial: any; id: string }) {
   const supabase = useMemo(() => createClient(), [])
   const router = useRouter()
-  const [tema, setTema] = useState<string>(inicial.tema ?? 'sistema')
+  const [tema, setTema] = useState<string>(inicial.tema ?? 'escuro')
   const [aviso, setAviso] = useState<boolean>(inicial.aviso_aniversarios ?? true)
   const [msg, setMsg] = useState('')
 
@@ -22,7 +22,7 @@ export default function Preferencias({ inicial, id }: { inicial: any; id: string
     <div className={`${ui.card} p-6 space-y-4`}>
       <label className="block"><span className={ui.label}>Tema</span>
         <select className={ui.input} value={tema} onChange={(e) => setTema(e.target.value)}>
-          <option value="sistema">Seguir o sistema</option><option value="claro">Claro</option><option value="escuro">Escuro</option>
+          <option value="sistema">Seguir o sistema</option><option value="claro">Claro</option><option value="escuro">Escuro (padrão)</option>
         </select></label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={aviso} onChange={(e) => setAviso(e.target.checked)} />Mostrar aviso de aniversariantes do dia na Visão geral</label>
       <div className="flex items-center justify-end gap-3">{msg && <span className="text-sm text-slate-500">{msg}</span>}<button className={ui.btn} onClick={salvar}>Salvar</button></div>
