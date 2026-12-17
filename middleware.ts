@@ -35,6 +35,11 @@ export async function middleware(request: NextRequest) {
   if (!user && !ehLogin) return redirecionar('/login')
   if (user && faltaSegundoFator && !ehLogin) return redirecionar('/login')
   if (user && !faltaSegundoFator && ehLogin) return redirecionar('/dashboard')
+  // Áreas de campanha (inclui operações) só existem com o Modo Campanha ligado.
+  if (user && /^\/dashboard\/(campanha|campo|logistica|gestao\/financeiro|cadastros\/fornecedores)(\/|$)/.test(request.nextUrl.pathname)) {
+    const { data: m } = await supabase.from('mandato').select('modo_campanha').eq('id', 1).maybeSingle()
+    if (!m?.modo_campanha) return redirecionar('/dashboard')
+  }
   return response
 }
 

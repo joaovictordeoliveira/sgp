@@ -1,3 +1,33 @@
+# SGP v5 — estado em 17/12/2026
+
+**Pedido:** corrigir erro do Modo Campanha, levar Operações para a campanha, explicar integrações, importar por planilha, unir Proposições com Leis e PLs e usar o link do Power BI.
+
+## Fazer agora
+Rodar `supabase/migration-7.sql` no SQL Editor do Supabase e publicar o código.
+
+## Alterado
+- Erro `column reference "ativo" is ambiguous` corrigido (SQL).
+- Equipe de rua, Logística, Financeiro e Fornecedores só aparecem e abrem com o Modo Campanha ligado.
+- **Projetos e Leis:** uma área com duas abas (Do gabinete / Pesquisar na ALESP) e botão Acompanhar.
+- Importação .xlsx/.csv com modelo para baixar: eleitores, cadastros simples, campanha e emendas.
+- Power BI do gabinete como padrão nas Emendas (link em Integrações substitui). É um link público.
+
+## Integrações (Vercel → projeto → Settings → Environment Variables → salvar → Deployments → Redeploy)
+| Serviço | Variáveis | Onde pegar |
+|---|---|---|
+| Rotinas (cron) | `CRON_SECRET` | invente uma senha longa e aleatória |
+| E-mail | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | resend.com; o domínio do remetente precisa ser verificado |
+| WhatsApp | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | developers.facebook.com → app → WhatsApp → Configuração da API (use token permanente) |
+| SMS | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | painel da Twilio (pago) |
+| ALESP | nenhuma | opcional, só se as URLs mudarem |
+
+Nunca coloque essas chaves no GitHub.
+
+## Limites
+- Não testado com Supabase real. A lista de eleitores pode mostrar só 1000 por vez (limite padrão do Supabase).
+- Importar o mesmo arquivo duas vezes duplica (exceto emendas com número e ano).
+
+---
 # SGP v4 — estado em 17/12/2026
 
 **Pedido:** continuar as alterações, mudar o design para tema escuro com azul e criar uma conta de administrador.

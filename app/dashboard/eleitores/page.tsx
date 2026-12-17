@@ -1,9 +1,25 @@
 import { createClient } from '@/lib/supabase/server'
-import { exigir } from '@/lib/permissoes'
+import { exigir, pode } from '@/lib/permissoes'
+import ImportarPlanilha from '@/components/ImportarPlanilha'
+import type { Campo } from '@/lib/crud-config'
 import EleitoresTable from './eleitores-table'
 
+const COLUNAS: Campo[] = [
+  { nome: 'nome', rotulo: 'Nome', obrigatorio: true },
+  { nome: 'bairro', rotulo: 'Bairro', obrigatorio: true },
+  { nome: 'telefone', rotulo: 'Telefone' },
+  { nome: 'email', rotulo: 'E-mail' },
+  { nome: 'municipio', rotulo: 'Município' },
+  { nome: 'zona', rotulo: 'Zona' },
+  { nome: 'endereco', rotulo: 'Endereço' },
+  { nome: 'genero', rotulo: 'Gênero' },
+  { nome: 'interesse', rotulo: 'Interesse' },
+  { nome: 'cpf', rotulo: 'CPF' },
+  { nome: 'data_nascimento', rotulo: 'Data de nascimento', tipo: 'date' },
+]
+
 export default async function EleitoresPage() {
-  await exigir('eleitores')
+  const ctx = await exigir('eleitores')
   const supabase = createClient()
   const { data: eleitores } = await supabase
     .from('eleitores')
@@ -24,6 +40,7 @@ export default async function EleitoresPage() {
 
       {/* Renderização inicial no servidor; interações (criar/editar/excluir)
           acontecem no client component abaixo, direto contra o Supabase. */}
+      {pode(ctx, 'eleitores', 'criar') && <ImportarPlanilha tabela="eleitores" campos={COLUNAS} />}
       <EleitoresTable eleitoresIniciais={eleitores ?? []} />
     </main>
   )

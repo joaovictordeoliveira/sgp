@@ -2,6 +2,7 @@ import PaginaCrud from '@/components/PaginaCrud'
 import { exigir, pode } from '@/lib/permissoes'
 import Importar from './importar'
 
+const POWERBI = 'https://app.powerbi.com/view?r=eyJrIjoiNWU3NWQyOGUtZWYwNy00NDA2LWE3Y2UtOWFlMmFlN2Q4NGVkIiwidCI6IjNhNzhiMGNkLTdjOGUtNDkyOS04M2Q1LTE5MGE2Y2MwMTM2NSJ9'
 const COLS = [['valor', 'Previsto'], ['empenhado', 'Empenhado'], ['liquidado', 'Liquidado'], ['pago', 'Pago']]
 const brl = (v: unknown) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -14,7 +15,7 @@ export default async function Page({ searchParams: s }: { searchParams: { q?: st
     <>
       <div className="p-4 md:p-8 pb-0 space-y-4">
         <h1 className="text-2xl font-bold">Monitoramento de Emendas Impositivas</h1>
-        {m?.powerbi_url?.startsWith('https://app.powerbi.com/') && <iframe title="Power BI" src={m.powerbi_url} className="w-full aspect-video rounded-xl border" allowFullScreen />}
+        {<iframe title="Power BI" src={m?.powerbi_url?.startsWith('https://app.powerbi.com/') ? m.powerbi_url : POWERBI} className="w-full aspect-video rounded-xl border" allowFullScreen />}
         {pode(ctx, 'emendas', 'criar') && pode(ctx, 'emendas', 'editar') && <Importar />}
         <form className="flex flex-wrap gap-2 text-sm">
           <input name="q" defaultValue={s.q} placeholder="Município, beneficiário, número" className="border rounded-lg px-3 py-2" />

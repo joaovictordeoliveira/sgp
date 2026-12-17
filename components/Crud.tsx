@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { usePode } from '@/components/PermissoesProvider'
 import Modal from '@/components/Modal'
 import { ui } from '@/lib/ui'
+import ImportarPlanilha from '@/components/ImportarPlanilha'
 import { CONFIGS, Campo } from '@/lib/crud-config'
 
 const fmtData = (s?: string | null) => (s ? s.slice(0, 10).split('-').reverse().join('/') : '—')
@@ -114,6 +115,7 @@ export default function Crud({ config, dadosIniciais }: { config: string; dadosI
           )}
         </div>
         {podeCriar && <button onClick={() => abrir()} className={ui.btn}>+ Novo {cfg.singular}</button>}
+        {podeCriar && config !== 'emendas' && <ImportarPlanilha tabela={cfg.tabela} campos={cfg.campos} />}
       </div>
 
       {cfg.kanban ? (

@@ -11,17 +11,20 @@ export const NAV: { grupo: string; itens: ItemNav[] }[] = [
     { href: '/dashboard/agenda-externa', label: 'Agenda externa', icon: '➤', modulo: 'agenda' },
   ]},
   { grupo: 'Jurídico', itens: [
-    { href: '/dashboard/gabinete/proposicoes', label: 'Proposições', icon: '§', modulo: 'proposicoes' },
+    { href: '/dashboard/gabinete/proposicoes', label: 'Projetos e Leis', icon: '§', modulo: 'proposicoes' },
     { href: '/dashboard/juridico/modelos', label: 'Modelos de Documentos', icon: '❏', modulo: 'modelos' },
     { href: '/dashboard/legislativo/comissoes', label: 'Comissões & Pareceres', icon: '⚖', modulo: 'comissoes' },
     { href: '/dashboard/gabinete/documentos', label: 'Documentos & Ofícios', icon: '▦', modulo: 'documentos' },
-    { href: '/dashboard/legislacao', label: 'Leis e PLs (ALESP)', icon: '§', modulo: 'proposicoes' },
     { href: '/dashboard/emendas', label: 'Emendas Parlamentares', icon: '❖', modulo: 'emendas' },
   ]},
   { grupo: 'Campanha', itens: [
     { href: '/dashboard/campanha/estoque', label: 'Estoque', icon: '▣', modulo: 'campanha', campanha: true },
     { href: '/dashboard/campanha/movimentos', label: 'Movimentações', icon: '⇄', modulo: 'campanha', campanha: true },
     { href: '/dashboard/campanha/notas', label: 'Notas e prestação de contas', icon: '$', modulo: 'campanha', campanha: true },
+    { href: '/dashboard/campo', label: 'Equipe de rua', icon: '▲', modulo: 'campo', campanha: true },
+    { href: '/dashboard/logistica', label: 'Logística', icon: '▧', modulo: 'logistica', campanha: true },
+    { href: '/dashboard/gestao/financeiro', label: 'Financeiro', icon: '$', modulo: 'financeiro', campanha: true },
+    { href: '/dashboard/cadastros/fornecedores', label: 'Fornecedores & Prestadores', icon: '▣', modulo: 'fornecedores', campanha: true },
   ]},
   { grupo: 'Atendimento ao Cidadão', itens: [
     { href: '/dashboard/gabinete/atendimentos', label: 'Atendimento ao cidadão', icon: '☎', modulo: 'atendimentos' },
@@ -36,12 +39,6 @@ export const NAV: { grupo: string; itens: ItemNav[] }[] = [
   { grupo: 'Eleitores', itens: [
     { href: '/dashboard/territorio', label: 'Mapa eleitoral', icon: '◈', modulo: 'territorio' },
     { href: '/dashboard/eleitores', label: 'Base de eleitores', icon: '▤', modulo: 'eleitores' },
-  ]},
-  { grupo: 'Operações', itens: [
-    { href: '/dashboard/campo', label: 'Equipe de rua', icon: '▲', modulo: 'campo' },
-    { href: '/dashboard/logistica', label: 'Logística', icon: '▧', modulo: 'logistica' },
-    { href: '/dashboard/gestao/financeiro', label: 'Financeiro', icon: '$', modulo: 'financeiro' },
-    { href: '/dashboard/cadastros/fornecedores', label: 'Fornecedores & Prestadores', icon: '▣', modulo: 'fornecedores' },
   ]},
   { grupo: 'Configurações · Cadastros', itens: [
     { href: '/dashboard/cadastros/usuarios', label: 'Usuários & Equipe', icon: '☻', admin: true },
@@ -70,11 +67,11 @@ export const MODULOS_PERMISSAO: { chave: string; rotulo: string; grupo: string; 
   { chave: 'imprensa', rotulo: 'Imprensa & Redes Sociais', grupo: 'Comunicação' },
   { chave: 'territorio', rotulo: 'Mapa eleitoral', grupo: 'Eleitores', somenteVer: true },
   { chave: 'eleitores', rotulo: 'Base de eleitores', grupo: 'Eleitores' },
-  { chave: 'campo', rotulo: 'Equipe de rua', grupo: 'Operações' },
-  { chave: 'logistica', rotulo: 'Logística', grupo: 'Operações' },
-  { chave: 'financeiro', rotulo: 'Financeiro', grupo: 'Operações' },
-  { chave: 'fornecedores', rotulo: 'Fornecedores & Prestadores', grupo: 'Operações' },
-  { chave: 'campanha', rotulo: 'Modo Campanha', grupo: 'Operações' },
+  { chave: 'campo', rotulo: 'Equipe de rua', grupo: 'Modo Campanha' },
+  { chave: 'logistica', rotulo: 'Logística', grupo: 'Modo Campanha' },
+  { chave: 'financeiro', rotulo: 'Financeiro', grupo: 'Modo Campanha' },
+  { chave: 'fornecedores', rotulo: 'Fornecedores & Prestadores', grupo: 'Modo Campanha' },
+  { chave: 'campanha', rotulo: 'Modo Campanha', grupo: 'Modo Campanha' },
   { chave: 'etiquetas', rotulo: 'Etiquetas & Categorias', grupo: 'Configurações' },
 ]
 

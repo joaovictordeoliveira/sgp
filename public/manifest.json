@@ -1,7 +1,7 @@
 {
   "name": "SGP Campo — Equipe de Rua",
   "short_name": "SGP Campo",
-  "start_url": "/dashboard/campo/checkin",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#050A15",
   "theme_color": "#050A15",
