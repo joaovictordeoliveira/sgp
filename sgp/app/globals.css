@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+h1, h2, h3, h4 {
+  font-family: 'Archivo', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Tema escuro azul (padrão; classe "dark" no <html>) ---------- */
+.dark { color-scheme: dark; }
+.dark body { background: radial-gradient(900px 420px at 70% -10%, rgba(59,130,246,.16), transparent), #070D1A fixed !important; color: #E7EEFA !important; }
+.dark .bg-white { background-color: #0E182B !important; }
+.dark .bg-paper, .dark [class*="bg-paper/"] { background-color: #0A1324 !important; }
+.dark .bg-paper-dim, .dark .hover\:bg-paper-dim:hover, .dark .bg-blue-50, .dark .hover\:bg-blue-50:hover { background-color: #15233D !important; }
+.dark .border, .dark .border-t, .dark .border-b, .dark [class*="border-line"] { border-color: #23355A !important; }
+.dark .text-ink, .dark .text-ink-soft { color: #E7EEFA !important; }
+.dark .text-slate-500 { color: #8FA3C4 !important; }
+.dark .text-blue-600 { color: #7DB0FF !important; }
+.dark .text-red-600, .dark .text-red-700 { color: #FF9A9A !important; }
+.dark input, .dark select, .dark textarea { background-color: #0A1324; color: #E7EEFA; border-color: #23355A; }
+.dark input::placeholder, .dark textarea::placeholder { color: #5F7397; }
+.dark .hover\:bg-red-50:hover { background-color: #3A1C26 !important; }
+.dark .rounded-xl.border, .dark [class*="shadow-card"].bg-white { box-shadow: 0 10px 30px rgba(2,6,16,.45); }
+:focus-visible { outline: 2px solid #60A5FA; outline-offset: 2px; }
