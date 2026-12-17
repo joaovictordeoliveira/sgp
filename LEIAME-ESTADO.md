@@ -1,3 +1,14 @@
+# SGP v7 — estado em 17/12/2026
+
+**Pedido:** no lugar da pesquisa própria, mostrar em Projetos e Leis uma janela com https://www.al.sp.gov.br/processo-legislativo/
+
+## Alterado
+- Aba **Consultar na ALESP** com a página oficial embutida e link "Abrir em nova aba". Não foi testado se o site permite ser embutido.
+- Removidos a pesquisa própria, o botão Acompanhar e a importação da base de leis. Para acompanhar um projeto, use o cadastro em "Do gabinete" com o link ou ID da ALESP.
+- A sincronização continua só para o histórico das proposições acompanhadas.
+- Se copiar por cima do repositório, apague `gabinete/proposicoes/pesquisa.tsx`, `gabinete/proposicoes/acompanhar.tsx` e `legislacao/sincronizar.tsx` (em `app/dashboard/`).
+
+---
 # SGP v6 — estado em 17/12/2026
 
 **Pedido:** tudo da ALESP vir de https://www.al.sp.gov.br/ e remover os botões de importar planilha e baixar modelo.
