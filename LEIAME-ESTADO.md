@@ -1,3 +1,19 @@
+# SGP v6 — estado em 17/12/2026
+
+**Pedido:** tudo da ALESP vir de https://www.al.sp.gov.br/ e remover os botões de importar planilha e baixar modelo.
+
+## Alterado
+- ALESP: todos os dados vêm dos dados abertos em `www.al.sp.gov.br/repositorioDados`. As variáveis `ALESP_URL_*` deixaram de existir (podem ser apagadas na Vercel).
+- Endereço do arquivo de leis (`legislacao/legislacao_normas.zip`) confirmado no portal; os nomes dos campos dentro dos XMLs ainda não foram validados.
+- Links para o site e a legislação da ALESP na pesquisa.
+- Importação por planilha removida de eleitores, cadastros, campanha e emendas. Cadastro volta a ser pelo formulário.
+- Se copiar por cima do repositório, apague `components/ImportarPlanilha.tsx`, `lib/planilha.ts` e `app/dashboard/emendas/importar.tsx`.
+
+---
+# Correção de deploy — 17/12/2026
+O build da Vercel falhou em `./sgp/app/...`: havia uma pasta `sgp/` dentro do repositório. O conteúdo dela deve ficar na raiz do projeto. Agora o zip vem sem essa pasta. Código igual ao v5.
+
+---
 # SGP v5 — estado em 17/12/2026
 
 **Pedido:** corrigir erro do Modo Campanha, levar Operações para a campanha, explicar integrações, importar por planilha, unir Proposições com Leis e PLs e usar o link do Power BI.

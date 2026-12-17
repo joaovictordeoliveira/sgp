@@ -21,7 +21,11 @@ export default async function Pesquisa({ ctx, s }: { ctx: Contexto; s: Record<st
         <select name="tipo" defaultValue={s.tipo} className={campo}><option value="">Projetos e leis</option>{['PL', 'PLC', 'PEC', 'Lei/Norma'].map((t) => <option key={t}>{t}</option>)}</select>
         <button className="rounded-lg bg-blue-500 text-white text-sm px-5">Buscar</button>
       </form>
-      {pode(ctx, 'proposicoes', 'editar') && <Sincronizar />}
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        {pode(ctx, 'proposicoes', 'editar') && <Sincronizar />}
+        <a className="underline" href="https://www.al.sp.gov.br/" target="_blank" rel="noreferrer">Site da ALESP</a>
+        <a className="underline" href="https://www.al.sp.gov.br/leis/" target="_blank" rel="noreferrer">Legislação na ALESP</a>
+      </div>
       {error && <p className="text-red-600 text-sm">{error.message}</p>}
       {!data?.length && <p className="text-sm text-slate-500">Nada encontrado. Sincronize com a ALESP ou mude a busca.</p>}
       {data?.map((m) => (

@@ -7,9 +7,9 @@ import { Readable } from 'stream'
 
 const BASE = 'https://www.al.sp.gov.br/repositorioDados'
 export const URLS = {
-  andamentoAtual: process.env.ALESP_URL_ANDAMENTO_ATUAL || `${BASE}/processo_legislativo/documento_andamento_atual.zip`,
-  andamento: process.env.ALESP_URL_ANDAMENTO || `${BASE}/processo_legislativo/documento_andamento.zip`,
-  agenda: process.env.ALESP_URL_AGENDA || `${BASE}/agenda/agenda_eventos.zip`,
+  andamentoAtual: `${BASE}/processo_legislativo/documento_andamento_atual.zip`,
+  andamento: `${BASE}/processo_legislativo/documento_andamento.zip`,
+  agenda: `${BASE}/agenda/agenda_eventos.zip`,
 }
 
 export type Registro = Record<string, string>
@@ -170,7 +170,7 @@ export async function sincronizarBase(admin: any) {
   })
   let avisoLeis: string | undefined
   try {
-    const leis = await lerRegistros(process.env.ALESP_URL_NORMAS || `${BASE}/legislacao/legislacao_normas.zip`, { aceitar: (r) => ano(r) >= minimo })
+    const leis = await lerRegistros(`${BASE}/legislacao/legislacao_normas.zip`, { aceitar: (r) => ano(r) >= minimo })
     for (const r of leis) {
       const id = campo(r, 'IdNorma', 'Id')
       if (id) linhas.push({ alesp_id: `lei-${id}`, tipo: 'Lei/Norma', numero: campo(r, 'NumNorma', 'Numero'), ano: ano(r), autor: '', ementa: campo(r, 'Ementa'), palavras: campo(r, 'PalavraChave', 'Indexacao'), url: campo(r, 'URL', 'Link') || null, atualizado_em: new Date().toISOString() })

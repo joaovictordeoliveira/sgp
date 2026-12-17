@@ -8,7 +8,6 @@ const GRUPOS: { titulo: string; obs: string; vars: string[] }[] = [
   { titulo: 'E-mail (Resend)', obs: 'Envio de e-mails.', vars: ['RESEND_API_KEY', 'RESEND_FROM_EMAIL'] },
   { titulo: 'SMS (Twilio)', obs: 'Envio de SMS.', vars: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER'] },
   { titulo: 'Rotinas automáticas (cron)', obs: 'Parabéns de aniversário e sincronização diária da ALESP.', vars: ['CRON_SECRET'] },
-  { titulo: 'ALESP — dados abertos (opcional)', obs: 'Sobrescreve as URLs padrão dos arquivos XML.', vars: ['ALESP_URL_ANDAMENTO_ATUAL', 'ALESP_URL_ANDAMENTO', 'ALESP_URL_AGENDA'] },
 ]
 
 export default async function IntegracoesPage() {
